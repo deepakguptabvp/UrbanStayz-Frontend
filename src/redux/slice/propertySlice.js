@@ -13,11 +13,11 @@ const defaultProperties = pgData.map((item) => ({
 // Async thunk to fetch all properties (with optional filter/search query params)
 export const fetchProperties = createAsyncThunk(
   "properties/fetchProperties",
-  async (params = {}, { rejectWithValue }) => {
+  async (params = {}) => {
     try {
       const response = await propertyApi.getAllProperties(params);
       return response.data;
-    } catch (error) {
+    } catch {
       // Return filtered local fallback data if backend is offline/unreachable on Vercel
       let fallbackList = [...defaultProperties];
       if (params.search || params.city) {
@@ -63,11 +63,11 @@ export const fetchProperties = createAsyncThunk(
 // Async thunk to fetch featured properties
 export const fetchFeaturedProperties = createAsyncThunk(
   "properties/fetchFeaturedProperties",
-  async (_, { rejectWithValue }) => {
+  async () => {
     try {
       const response = await propertyApi.getFeaturedProperties();
       return response.data;
-    } catch (error) {
+    } catch {
       return {
         success: true,
         isFallback: true,
@@ -84,7 +84,7 @@ export const fetchPropertyById = createAsyncThunk(
     try {
       const response = await propertyApi.getPropertyById(id);
       return response.data;
-    } catch (error) {
+    } catch {
       const found = defaultProperties.find(
         (p) => (p._id || p.id).toString() === id.toString()
       );

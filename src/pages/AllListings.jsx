@@ -10,7 +10,7 @@ const AllListings = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const dispatch = useDispatch();
 
-  const { properties, total, loading, error } = useSelector(
+  const { properties, total, loading } = useSelector(
     (state) => state.properties
   );
 
