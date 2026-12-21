@@ -82,11 +82,14 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand & About Column */}
           <div className="lg:col-span-2 space-y-4">
-            <Link to="/" className="inline-block bg-white/10 p-2 rounded-xl border border-white/10 backdrop-blur-sm">
+            <Link
+              to="/"
+              className="inline-flex items-center bg-white px-3.5 py-2 rounded-xl shadow-lg shadow-black/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-200"
+            >
               <img
                 src="/new-logo/mainLogo-2.svg"
                 alt="UrbanStayz Logo"
-                className="h-10 sm:h-12 w-auto object-contain"
+                className="h-9 sm:h-11 w-auto object-contain"
               />
             </Link>
             <p className="text-sm text-gray-400 leading-relaxed max-w-sm">
