@@ -1,17 +1,78 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import * as propertyApi from "../../services/propertyApi";
+import pgData from "../../data/pgData";
 
-// Async thunk to fetch all properties
+// Normalize fallback data to ensure _id and id are present
+const defaultProperties = pgData.map((item) => ({
+  ...item,
+  _id: item.id,
+  isVerified: true,
+  isAvailable: true,
+}));
+
+// Async thunk to fetch all properties (with optional filter/search query params)
 export const fetchProperties = createAsyncThunk(
   "properties/fetchProperties",
-  async (_, { rejectWithValue }) => {
+  async (params = {}) => {
     try {
-      const response = await propertyApi.getAllProperties();
+      const response = await propertyApi.getAllProperties(params);
       return response.data;
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || error.message || "Failed to fetch properties"
-      );
+    } catch {
+      // Return filtered local fallback data if backend is offline/unreachable on Vercel
+      let fallbackList = [...defaultProperties];
+      if (params.search || params.city) {
+        const query = (params.search || params.city).toLowerCase().trim();
+        fallbackList = fallbackList.filter(
+          (p) =>
+            (p.location || "").toLowerCase().includes(query) ||
+            (p.name || "").toLowerCase().includes(query)
+        );
+      }
+      if (params.type && params.type !== "All") {
+        fallbackList = fallbackList.filter(
+          (p) => (p.type || "").toLowerCase() === params.type.toLowerCase()
+        );
+      }
+      if (params.maxPrice && params.maxPrice < 40000) {
+        fallbackList = fallbackList.filter((p) => p.price <= params.maxPrice);
+      }
+      if (params.amenities) {
+        const reqAmenities = params.amenities.split(",");
+        fallbackList = fallbackList.filter((p) =>
+          reqAmenities.every((a) => (p.amenities || []).includes(a))
+        );
+      }
+      if (params.sort === "price_low_high") {
+        fallbackList.sort((a, b) => a.price - b.price);
+      } else if (params.sort === "price_high_low") {
+        fallbackList.sort((a, b) => b.price - a.price);
+      } else if (params.sort === "rating") {
+        fallbackList.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      }
+
+      return {
+        success: true,
+        isFallback: true,
+        data: fallbackList,
+        total: fallbackList.length,
+      };
+    }
+  }
+);
+
+// Async thunk to fetch featured properties
+export const fetchFeaturedProperties = createAsyncThunk(
+  "properties/fetchFeaturedProperties",
+  async () => {
+    try {
+      const response = await propertyApi.getFeaturedProperties();
+      return response.data;
+    } catch {
+      return {
+        success: true,
+        isFallback: true,
+        data: defaultProperties.slice(0, 9),
+      };
     }
   }
 );
@@ -23,10 +84,22 @@ export const fetchPropertyById = createAsyncThunk(
     try {
       const response = await propertyApi.getPropertyById(id);
       return response.data;
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || error.message || "Failed to fetch property"
+    } catch {
+      const found = defaultProperties.find(
+        (p) => (p._id || p.id).toString() === id.toString()
       );
+      if (found) {
+        return {
+          success: true,
+          data: found,
+          similar: defaultProperties.filter(
+            (p) =>
+              (p._id || p.id).toString() !== id.toString() &&
+              p.location?.includes(found.location?.split(",")[1]?.trim() || "")
+          ).slice(0, 3),
+        };
+      }
+      return rejectWithValue("Property not found");
     }
   }
 );
@@ -40,7 +113,9 @@ export const addProperty = createAsyncThunk(
       return response.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || error.message || "Failed to create property"
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to create property"
       );
     }
   }
@@ -55,7 +130,9 @@ export const editProperty = createAsyncThunk(
       return response.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || error.message || "Failed to update property"
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to update property"
       );
     }
   }
@@ -70,15 +147,22 @@ export const removeProperty = createAsyncThunk(
       return id;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || error.message || "Failed to delete property"
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to delete property"
       );
     }
   }
 );
 
 const initialState = {
-  properties: [],
+  properties: defaultProperties,
+  featuredProperties: defaultProperties.slice(0, 9),
   selectedProperty: null,
+  similarProperties: [],
+  total: defaultProperties.length,
+  page: 1,
+  totalPages: 1,
   loading: false,
   error: null,
 };
@@ -103,11 +187,33 @@ const propertySlice = createSlice({
       })
       .addCase(fetchProperties.fulfilled, (state, action) => {
         state.loading = false;
-        state.properties = action.payload;
+        if (action.payload && Array.isArray(action.payload.data)) {
+          state.properties = action.payload.data;
+          state.total = action.payload.total || action.payload.data.length;
+          state.page = action.payload.page || 1;
+          state.totalPages = action.payload.totalPages || 1;
+        } else if (Array.isArray(action.payload)) {
+          state.properties = action.payload;
+          state.total = action.payload.length;
+        } else {
+          state.properties = action.payload?.data || defaultProperties;
+        }
       })
       .addCase(fetchProperties.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+        if (state.properties.length === 0) {
+          state.properties = defaultProperties;
+        }
+      })
+
+      // Fetch Featured
+      .addCase(fetchFeaturedProperties.fulfilled, (state, action) => {
+        if (action.payload && Array.isArray(action.payload.data)) {
+          state.featuredProperties = action.payload.data;
+        } else if (Array.isArray(action.payload)) {
+          state.featuredProperties = action.payload;
+        }
       })
 
       // Fetch by ID
@@ -117,7 +223,8 @@ const propertySlice = createSlice({
       })
       .addCase(fetchPropertyById.fulfilled, (state, action) => {
         state.loading = false;
-        state.selectedProperty = action.payload;
+        state.selectedProperty = action.payload?.data || action.payload;
+        state.similarProperties = action.payload?.similar || [];
       })
       .addCase(fetchPropertyById.rejected, (state, action) => {
         state.loading = false;
@@ -131,7 +238,10 @@ const propertySlice = createSlice({
       })
       .addCase(addProperty.fulfilled, (state, action) => {
         state.loading = false;
-        state.properties.push(action.payload);
+        const newProp = action.payload?.data || action.payload;
+        if (newProp) {
+          state.properties.unshift(newProp);
+        }
       })
       .addCase(addProperty.rejected, (state, action) => {
         state.loading = false;
@@ -145,18 +255,21 @@ const propertySlice = createSlice({
       })
       .addCase(editProperty.fulfilled, (state, action) => {
         state.loading = false;
-        const index = state.properties.findIndex(
-          (p) => (p._id || p.id) === (action.payload._id || action.payload.id)
-        );
-        if (index !== -1) {
-          state.properties[index] = action.payload;
-        }
-        if (
-          state.selectedProperty &&
-          (state.selectedProperty._id || state.selectedProperty.id) ===
-            (action.payload._id || action.payload.id)
-        ) {
-          state.selectedProperty = action.payload;
+        const updated = action.payload?.data || action.payload;
+        if (updated) {
+          const index = state.properties.findIndex(
+            (p) => (p._id || p.id) === (updated._id || updated.id)
+          );
+          if (index !== -1) {
+            state.properties[index] = updated;
+          }
+          if (
+            state.selectedProperty &&
+            (state.selectedProperty._id || state.selectedProperty.id) ===
+              (updated._id || updated.id)
+          ) {
+            state.selectedProperty = updated;
+          }
         }
       })
       .addCase(editProperty.rejected, (state, action) => {
@@ -182,5 +295,6 @@ const propertySlice = createSlice({
   },
 });
 
-export const { setSelectedProperty, clearPropertyError } = propertySlice.actions;
+export const { setSelectedProperty, clearPropertyError } =
+  propertySlice.actions;
 export default propertySlice.reducer;
