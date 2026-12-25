@@ -76,8 +76,11 @@ const PgCard = ({
 
   const handleCardClick = () => {
     if (propertyId) {
+      sessionStorage.setItem(
+        `urbanstayz_scroll_${window.location.pathname}${window.location.search}`,
+        String(window.scrollY)
+      );
       navigate(`/property/${propertyId}`);
-      window.scrollTo(0, 0);
     }
   };
 
@@ -97,6 +100,11 @@ const PgCard = ({
             imageUrl ||
             "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=70"
           }
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src =
+              "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=70";
+          }}
           alt={displayName}
           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
         />

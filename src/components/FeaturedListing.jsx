@@ -57,7 +57,7 @@ const FeaturedListing = ({ listings = [], loading = false }) => {
             }}
             className="bg-[#132350] hover:bg-[#202e54] text-white py-3 px-8 text-sm sm:text-base font-semibold rounded-xl transition hover:shadow-lg cursor-pointer"
           >
-            Explore All 15+ Listings →
+            Explore All 25+ Listings →
           </button>
         </div>
       </div>

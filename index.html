@@ -3,18 +3,99 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="new-logo/favicon.svg" style="width: 6px ; height: 6px;" />
+  <link rel="icon" type="image/svg+xml" href="/new-logo/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- ✅ Title -->
-  <title>UrbanStayz — Smart Living for Smart Professionals.</title>
+  <!-- Title -->
+  <title>UrbanStayz — Smart Living for Smart Professionals</title>
 
-  <!-- ✅ Meta Description -->
-  <meta name="description"
-    content="UrbanStayz offers premium PGs and fully furnished apartments across Delhi, Noida, Gurgaon, Pune, Bangalore,and Hyderabad. Find modern, affordable, and comfortable stays for students and working professionals." />
+  <!-- Meta Description -->
+  <meta
+    name="description"
+    content="UrbanStayz offers verified PGs and co-living residences across Bangalore, Gurgaon, Noida, Delhi, Pune, Mumbai, Hyderabad, and Ahmedabad with zero brokerage."
+  />
+
+  <style>
+    @keyframes us-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .us-preloader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .us-loader-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .us-loader-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 3.5px solid #e2e8f0;
+      border-top-color: #132350;
+      border-right-color: #f59e0b;
+      animation: us-spin 0.9s linear infinite;
+    }
+    .us-loader-icon-bg {
+      width: 76px;
+      height: 76px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 6px 20px rgba(19, 35, 80, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .us-loader-icon {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+    .us-loader-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #132350;
+    }
+    .us-loader-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+      margin-top: -10px;
+    }
+  </style>
+</head>
 
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div class="us-preloader" role="status" aria-label="Loading UrbanStayz">
+      <div class="us-loader-wrap">
+        <div class="us-loader-ring"></div>
+        <div class="us-loader-icon-bg">
+          <img
+            src="/new-logo/favicon.svg"
+            alt="UrbanStayz"
+            class="us-loader-icon"
+          />
+        </div>
+      </div>
+      <div class="us-loader-title">UrbanStayz</div>
+      <div class="us-loader-sub">Finding your ideal stay...</div>
+    </div>
+  </div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

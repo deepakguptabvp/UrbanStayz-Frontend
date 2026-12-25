@@ -3,6 +3,21 @@ import { X, Calendar, Clock, User, Phone, Mail, CheckCircle2, Home } from "lucid
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import { createBooking } from "../services/propertyApi";
+import CustomSelect from "./ui/CustomSelect";
+
+const TIME_SLOT_OPTIONS = [
+  { value: "Morning (10:00 AM - 01:00 PM)", label: "Morning (10 AM - 1 PM)" },
+  { value: "Afternoon (01:00 PM - 04:00 PM)", label: "Afternoon (1 PM - 4 PM)" },
+  { value: "Evening (04:00 PM - 07:00 PM)", label: "Evening (4 PM - 7 PM)" },
+  { value: "Anytime", label: "Anytime" },
+];
+
+const OCCUPANCY_OPTIONS = [
+  { value: "Single Room", label: "Private Single Room" },
+  { value: "Double Sharing", label: "Double Sharing (2 Beds)" },
+  { value: "Triple Sharing", label: "Triple Sharing (3 Beds)" },
+  { value: "Any", label: "Any Available" },
+];
 
 const ScheduleVisitModal = ({ isOpen, onClose, property }) => {
   const [formData, setFormData] = useState({
@@ -214,26 +229,14 @@ const ScheduleVisitModal = ({ isOpen, onClose, property }) => {
                     <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
                       Time Slot
                     </label>
-                    <div className="relative">
-                      <Clock className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-                      <select
-                        name="timeSlot"
-                        value={formData.timeSlot}
-                        onChange={handleChange}
-                        className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-900 focus:outline-none text-sm bg-white"
-                      >
-                        <option value="Morning (10:00 AM - 01:00 PM)">
-                          Morning (10 AM - 1 PM)
-                        </option>
-                        <option value="Afternoon (01:00 PM - 04:00 PM)">
-                          Afternoon (1 PM - 4 PM)
-                        </option>
-                        <option value="Evening (04:00 PM - 07:00 PM)">
-                          Evening (4 PM - 7 PM)
-                        </option>
-                        <option value="Anytime">Anytime</option>
-                      </select>
-                    </div>
+                    <CustomSelect
+                      icon={Clock}
+                      options={TIME_SLOT_OPTIONS}
+                      value={formData.timeSlot}
+                      onChange={(val) =>
+                        setFormData((prev) => ({ ...prev, timeSlot: val }))
+                      }
+                    />
                   </div>
                 </div>
 
@@ -242,20 +245,14 @@ const ScheduleVisitModal = ({ isOpen, onClose, property }) => {
                   <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
                     Room Preference
                   </label>
-                  <div className="relative">
-                    <Home className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-                    <select
-                      name="occupancyType"
-                      value={formData.occupancyType}
-                      onChange={handleChange}
-                      className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-900 focus:outline-none text-sm bg-white"
-                    >
-                      <option value="Single Room">Private Single Room</option>
-                      <option value="Double Sharing">Double Sharing (2 Beds)</option>
-                      <option value="Triple Sharing">Triple Sharing (3 Beds)</option>
-                      <option value="Any">Any Available</option>
-                    </select>
-                  </div>
+                  <CustomSelect
+                    icon={Home}
+                    options={OCCUPANCY_OPTIONS}
+                    value={formData.occupancyType}
+                    onChange={(val) =>
+                      setFormData((prev) => ({ ...prev, occupancyType: val }))
+                    }
+                  />
                 </div>
 
                 {/* Message */}

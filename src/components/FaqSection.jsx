@@ -70,8 +70,10 @@ const FaqSection = () => {
                     {faq.question}
                   </span>
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 text-gray-600 transition-transform duration-300 flex-shrink-0 ${
-                      isOpen ? "rotate-180 bg-blue-900 text-white" : ""
+                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0 ${
+                      isOpen
+                        ? "rotate-180 bg-blue-50 text-[#132350]"
+                        : "bg-gray-100 text-gray-600"
                     }`}
                   >
                     <ChevronDown className="w-4 h-4" />

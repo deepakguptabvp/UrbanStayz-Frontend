@@ -15,6 +15,7 @@ import { FiFacebook } from "react-icons/fi";
 import { RiTwitterXLine } from "react-icons/ri";
 import { FaInstagram, FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import toast from "react-hot-toast";
+import BrandLogo from "./BrandLogo";
 
 const Footer = () => {
   const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -84,13 +85,9 @@ const Footer = () => {
           <div className="lg:col-span-2 space-y-4">
             <Link
               to="/"
-              className="inline-flex items-center bg-white px-3.5 py-2 rounded-xl shadow-lg shadow-black/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-200"
+              className="inline-flex items-center group transition-transform duration-200 hover:scale-[1.02]"
             >
-              <img
-                src="/new-logo/mainLogo-2.svg"
-                alt="UrbanStayz Logo"
-                className="h-9 sm:h-11 w-auto object-contain"
-              />
+              <BrandLogo variant="dark" size="lg" />
             </Link>
             <p className="text-sm text-gray-400 leading-relaxed max-w-sm">
               UrbanStayz is India's modern PG and co-living discovery network. Connecting students and professionals with zero-brokerage, 100% verified rooms across major tech cities.

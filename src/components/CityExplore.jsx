@@ -33,16 +33,16 @@ const cities = [
   {
     name: "Mumbai",
     tag: "Financial Capital",
-    count: "1+ Stays",
-    startingPrice: "₹15,500",
+    count: "3+ Stays",
+    startingPrice: "₹13,500",
     image:
       "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=600&q=75",
-    areas: "Powai, Andheri, Vile Parle",
+    areas: "Powai, Andheri West, Vile Parle",
   },
   {
     name: "Hyderabad",
     tag: "Cyberabad Tech City",
-    count: "1+ Stays",
+    count: "3+ Stays",
     startingPrice: "₹11,000",
     image:
       "https://upload.wikimedia.org/wikipedia/commons/1/12/Charminar_of_Hyderabad_Telangana.jpg",
@@ -51,15 +51,33 @@ const cities = [
   {
     name: "Noida",
     tag: "NCR Tech Corridor",
-    count: "1+ Stays",
+    count: "3+ Stays",
     startingPrice: "₹9,000",
     image:
       "https://pub-8b549a102c1947ddb8ca422febdbc1dd.r2.dev/metro_or_night_view.webp",
     areas: "Sector 62, Sector 18, Electronic City",
   },
+  {
+    name: "Gurgaon",
+    tag: "Millennium City",
+    count: "2+ Stays",
+    startingPrice: "₹12,500",
+    image:
+      "https://images.unsplash.com/photo-1595658658481-d53d3f999875?auto=format&fit=crop&w=600&q=75",
+    areas: "DLF Phase 3, Sector 45, CyberHub",
+  },
+  {
+    name: "Ahmedabad",
+    tag: "Heritage & Tech Hub",
+    count: "2+ Stays",
+    startingPrice: "₹7,500",
+    image:
+      "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=600&q=75",
+    areas: "Navrangpura, Prahlad Nagar, SG Highway",
+  },
 ];
 
-const CityExplore = () => {
+const CityExplore = ({ showViewAllButton = true }) => {
   const navigate = useNavigate();
 
   const handleCityClick = (cityName) => {
@@ -138,18 +156,20 @@ const CityExplore = () => {
         </div>
 
         {/* View All Button */}
-        <div className="mt-10 sm:mt-12 flex justify-center text-center">
-          <button
-            onClick={() => {
-              navigate("/alllistings");
-              window.scrollTo(0, 0);
-            }}
-            className="inline-flex items-center gap-2 bg-[#132350] hover:bg-[#202e54] text-white py-3.5 px-8 text-base font-semibold rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer"
-          >
-            <span>View All Cities</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+        {showViewAllButton && (
+          <div className="mt-10 sm:mt-12 flex justify-center text-center">
+            <button
+              onClick={() => {
+                navigate("/top-cities");
+                window.scrollTo(0, 0);
+              }}
+              className="inline-flex items-center gap-2 bg-[#132350] hover:bg-[#202e54] text-white py-3.5 px-8 text-base font-semibold rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer"
+            >
+              <span>View All Cities</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

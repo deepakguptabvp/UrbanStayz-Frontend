@@ -1,6 +1,7 @@
 import { Menu, X, User, Building2, Phone, Home, Sparkles, MapPin } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router";
+import BrandLogo from "./BrandLogo";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -18,14 +19,14 @@ const Header = () => {
   const navLinks = [
     { name: "Home", path: "/" },
     { name: "All Listings", path: "/alllistings" },
-    { name: "Top Cities", path: "/alllistings?sort=popular" },
+    { name: "Top Cities", path: "/top-cities" },
     { name: "About Us", path: "/about" },
     { name: "Contact Us", path: "/contact" },
   ];
 
   const isActive = (path) => {
     if (path === "/") return location.pathname === "/";
-    return location.pathname + location.search === path || location.pathname === path;
+    return location.pathname === path;
   };
 
   return (
@@ -41,27 +42,23 @@ const Header = () => {
           {/* Logo Section */}
           <Link
             to="/"
-            className="flex items-center gap-2 flex-shrink-0 group cursor-pointer"
+            className="flex items-center flex-shrink-0 group cursor-pointer transition-transform duration-200 hover:scale-[1.02]"
           >
-            <img
-              src="/new-logo/mainLogo-2.svg"
-              alt="UrbanStayz"
-              className="h-10 sm:h-12 w-auto object-contain transition group-hover:scale-105"
-            />
+            <BrandLogo variant="light" />
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+          <nav className="hidden lg:flex items-center gap-1.5 xl:gap-2.5">
             {navLinks.map((link) => {
               const active = isActive(link.path);
               return (
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                  className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ease-out transform-gpu cursor-pointer ${
                     active
-                      ? "bg-blue-50 text-[#132350] shadow-xs font-bold"
-                      : "text-gray-600 hover:text-[#132350] hover:bg-gray-50"
+                      ? "bg-[#132350] text-white font-bold scale-105 shadow-md shadow-blue-950/20 ring-1 ring-blue-900/10"
+                      : "text-gray-700 hover:text-[#132350] hover:bg-blue-50/90 hover:scale-105 hover:shadow-sm active:scale-95"
                   }`}
                 >
                   {link.name}
@@ -121,10 +118,10 @@ const Header = () => {
                   key={link.name}
                   to={link.path}
                   onClick={() => setIsMenuOpen(false)}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
+                  className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ease-out ${
                     active
-                      ? "bg-blue-50 text-[#132350] font-bold"
-                      : "text-gray-700 hover:bg-gray-50"
+                      ? "bg-[#132350] text-white font-bold shadow-sm"
+                      : "text-gray-700 hover:text-[#132350] hover:bg-blue-50 hover:translate-x-1"
                   }`}
                 >
                   {link.name}
